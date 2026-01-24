@@ -3,7 +3,7 @@ import {
   searchBillings, 
   getBillingPreview, 
   resendBilling 
-} from '../services/api/billingApi';
+} from '../services/api/billingApi.mock';   // 실제 API 사용 시 billingApi.ts로 변경
 import type { 
   BillingSearchParams, 
   BillingSearchResponse, 
