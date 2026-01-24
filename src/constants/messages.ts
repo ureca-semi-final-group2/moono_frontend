@@ -15,6 +15,9 @@ export const ERROR_MESSAGES = {
   FAILURE_FETCH_FAILED: '발송 실패 내역을 불러오지 못했습니다.',
   SMS_SEND_FAILED: 'SMS 발송에 실패했습니다.',
   NO_ITEMS_TO_SEND: '발송할 내역이 없습니다.',
+  
+  // 대시보드 관련 에러
+  DASHBOARD_FETCH_FAILED: '대시보드 데이터를 불러오는 중 오류가 발생했습니다.',
 } as const;
 
 export const SUCCESS_MESSAGES = {
