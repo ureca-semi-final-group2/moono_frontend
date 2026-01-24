@@ -1,5 +1,6 @@
 import { Outlet, NavLink } from 'react-router-dom';
 import { LayoutDashboard, AlertCircle, Search, Settings, Bell } from 'lucide-react';
+import logo from '../../assets/logo.png';
 
 const MainLayout = () => {
   const menus = [
@@ -16,9 +17,10 @@ const MainLayout = () => {
         
         {/* 로고 영역 */}
         <div className="h-16 flex items-center px-5 border-b border-[#1F2023]">
-          <div className="w-9 h-9 bg-gradient-to-br from-[#E6007E] to-[#FF1493] rounded-lg flex items-center justify-center mr-3 text-white font-bold text-base shadow-md">
+          {/* <div className="w-9 h-9 bg-gradient-to-br from-[#E6007E] to-[#FF1493] rounded-lg flex items-center justify-center mr-3 text-white font-bold text-base shadow-md">
             무
-          </div>
+          </div> */}
+          <img src={logo} alt="로고" className="w-9 h-9 mr-3" />
           <div className="flex flex-col">
             <span className="font-bold text-base leading-tight text-white">무너 관리자 포털</span>
             <span className="text-xs text-gray-400 mt-0.5">LG U+ x Moono</span>
