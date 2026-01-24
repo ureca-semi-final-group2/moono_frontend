@@ -37,11 +37,15 @@ export const getFailLogs = async (
  * **주의사항:**
  * - Request Body는 비어있음 (빈 객체 전송)
  * - 발송 후 목록을 다시 조회해야 UI 갱신 가능
+ * - 대량 발송 시 시간이 오래 걸릴 수 있음 (timeout 5분 설정)
  */
 export const sendBatchSms = async (): Promise<BatchSmsResponse> => {
   const response = await api.post<BatchSmsResponse>(
     '/api/v1/emailFailLogs/batch-sms',
-    {} // 빈 Body 전송 (API 명세상 Request Body 없음)
+    {}, // 빈 Body 전송 (API 명세상 Request Body 없음)
+    {
+      timeout: 300000, // 5분 (대량 발송 대비)
+    }
   );
   return response.data;
 };

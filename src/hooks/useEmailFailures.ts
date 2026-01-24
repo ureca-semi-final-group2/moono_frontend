@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import {
   getFailLogs,
   sendBatchSms,
-} from '../services/api/emailFailLogApi.mock';  // Mock API 사용 (테스트용)
-// } from '../services/api/emailFailLogApi';     // 실제 API 사용 시 주석 해제
+} from '../services/api/emailFailLogApi';  // 실제 백엔드 API
+// } from '../services/api/emailFailLogApi.mock';  // Mock API (테스트용)
 import type {
   FailLogItem,
   FailLogResponse,
@@ -112,39 +112,39 @@ const useEmailFailures = (
   };
 
   /**
-   * 3. SMS 일괄 발송
+   * 3. SMS 일괄 발송 (Fire and Forget 패턴)
    * 
-   * - 현재 PENDING 상태인 모든 항목에 SMS 발송
-   * - 발송 후 목록 자동 새로고침 (첫 페이지로 이동)
+   * - 요청만 보내고 즉시 "완료" 표시
+   * - 실제 발송은 백엔드에서 비동기로 처리
+   * - 응답을 기다리지 않음 (timeout 방지)
    */
   const handleBatchSendSms = async () => {
-    try {
-      setIsSending(true);
-      setError(null);
+    setIsSending(true);
+    setError(null);
 
-      // API 호출
-      const response = await sendBatchSms();
-      
-      // 성공 메시지 표시
-      const successMessage = response.successCount > 0 
-        ? `${response.successCount}건 발송 완료!` 
-        : SUCCESS_MESSAGES.BULK_SMS_SEND;
-      
-      onSuccess?.(successMessage);
+    // 현재 대기 중인 건수 저장
+    const pendingCount = totalCount;
 
-      // 발송 후 목록 새로고침 (첫 페이지로 이동)
-      await fetchFailLogs(0);
+    // API 호출 (응답을 기다리지 않음 - Fire and Forget)
+    sendBatchSms()
+      .then(() => {
+        console.log('✅ SMS 발송 백엔드 처리 완료');
+      })
+      .catch((err) => {
+        // 에러가 나도 조용히 로그만 (사용자에게 에러 표시 X)
+        console.warn('⚠️ SMS 발송 백엔드 처리 중 오류 (무시됨):', err);
+      });
 
-    } catch (err) {
-      const error = err as Error;
-      const errorMessage = error.message || ERROR_MESSAGES.SMS_SEND_FAILED;
-      setError(errorMessage);
-      onError?.(errorMessage);
-      console.error('Batch send SMS error:', error);
-      throw error; // 상위에서 처리할 수 있도록 throw
-    } finally {
-      setIsSending(false);
-    }
+    // 즉시 성공 메시지 표시 (응답 기다리지 않음)
+    const successMessage = `${pendingCount.toLocaleString()}건 발송 요청 완료!`;
+    onSuccess?.(successMessage);
+    
+    setIsSending(false);
+
+    // 잠시 후 목록 새로고침 (백엔드 처리 시간 고려)
+    setTimeout(() => {
+      fetchFailLogs(0);
+    }, 2000); // 2초 후 새로고침
   };
 
   /**

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getDashboardMetrics } from '../services/api/dashboardApi.mock';  // Mock API 사용 (테스트용)
-// } from '../services/api/dashboardApi';     // 실제 API 사용 시 주석 해제
+// import { getDashboardMetrics } from '../services/api/dashboardApi';  // 실제 백엔드 API
+import { getDashboardMetrics } from '../services/api/dashboardApi.mock';  // Mock API (테스트용)
 import type { DashboardMetrics } from '../types/dashboard';
 import { ERROR_MESSAGES } from '../constants/messages';
 
