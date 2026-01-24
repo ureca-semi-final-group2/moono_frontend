@@ -40,3 +40,12 @@ export const CONFIRM_MESSAGES = {
   BULK_SMS_SEND: (count: number) => 
     `현재 대기 중인 ${count}명의 회원에게 SMS를 일괄 발송하시겠습니까?`,
 } as const;
+
+export const INFO_MESSAGES = {
+  // 공통 안내
+  NO_DATA: '조회된 데이터가 없습니다.',
+  LOADING: '데이터를 불러오는 중입니다...',
+  
+  // 발송 실패 내역 관련 안내
+  NO_FAILURE_LOGS: '조회된 실패 내역이 없습니다.',
+} as const;
