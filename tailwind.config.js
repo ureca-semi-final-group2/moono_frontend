@@ -5,9 +5,6 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-<<<<<<< Updated upstream
-    extend: {},
-=======
     extend: {
       colors: {
         // LG U+ 컬러 시스템
@@ -35,7 +32,6 @@ export default {
         'slide-in-right': 'slide-in-right 0.3s ease-out',
       },
     },
->>>>>>> Stashed changes
   },
   plugins: [],
 }
