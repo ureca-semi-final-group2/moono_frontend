@@ -14,7 +14,6 @@ interface FailureListTableProps {
   pageSize: number;
   onPageChange: (page: number) => void;
   onViewDetail: (item: EmailFailLogItem) => void;
-  onSendSms: (item: EmailFailLogItem) => void;
   onBulkSendSms: () => void;
   onRefresh: () => void;
   isLoading?: boolean;
@@ -23,7 +22,6 @@ interface FailureListTableProps {
 /**
  * 이메일 발송 실패 내역 테이블
  * - 실패 로그 목록 표시 (페이징)
- * - 개별 SMS 발송
  * - 전체 SMS 일괄 발송
  */
 const FailureListTable = ({
@@ -33,7 +31,6 @@ const FailureListTable = ({
   pageSize,
   onPageChange,
   onViewDetail,
-  onSendSms,
   onBulkSendSms,
   onRefresh,
   isLoading = false,
@@ -134,7 +131,6 @@ const FailureListTable = ({
               <tbody className="divide-y divide-gray-200">
                 {data.map((item) => {
                   const parsedData = parsePayload(item.payload);
-                  const canSendSms = item.smsSendStatus === 'PENDING';
 
                   return (
                     <tr
@@ -175,7 +171,7 @@ const FailureListTable = ({
 
                       {/* 액션 버튼 */}
                       <td className="px-6 py-4">
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center">
                           {/* 상세 조회 버튼 */}
                           <Button
                             size="sm"
@@ -185,22 +181,6 @@ const FailureListTable = ({
                           >
                             <Eye className="w-4 h-4" />
                             상세
-                          </Button>
-
-                          {/* SMS 발송 버튼 */}
-                          <Button
-                            size="sm"
-                            variant={canSendSms ? 'primary' : 'secondary'}
-                            onClick={() => onSendSms(item)}
-                            disabled={!canSendSms}
-                            title={
-                              canSendSms
-                                ? 'SMS 발송'
-                                : '이미 SMS가 전송되었습니다'
-                            }
-                          >
-                            <Send className="w-4 h-4" />
-                            {canSendSms ? 'SMS' : '완료'}
                           </Button>
                         </div>
                       </td>
