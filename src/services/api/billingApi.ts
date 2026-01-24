@@ -1,12 +1,77 @@
 import api from '../api';
-import type { BillingDetailResponse } from '../../types/billing.types';
+import type { 
+  BillingSearchParams,
+  BillingSearchResponse,
+  BillingDetailResponse,
+  BillingResendRequest,
+  BillingResendResponse
+} from '../../types/billing';
 
 /**
- * 청구서 상세 조회 API
- * @param billingId - 청구서 ID
- * @returns 청구서 상세 정보 (HTML 포함)
+ * 1. 청구서 목록 조회 (검색)
+ * GET /api/v1/billings
+ * 
+ * @param params - 검색 파라미터 (year, month, keyword, sendStatus, page, size)
+ * @returns 청구서 목록 및 페이지네이션 정보
+ * 
+ * @example
+ * ```ts
+ * const result = await searchBillings({ 
+ *   year: 2024, 
+ *   month: 1, 
+ *   keyword: '김무너',
+ *   page: 0,
+ *   size: 10
+ * });
+ * ```
  */
-export const getBillingDetail = async (billingId: number): Promise<BillingDetailResponse> => {
-  const response = await api.get<BillingDetailResponse>(`/api/admin/billing/${billingId}/detail`);
+export const searchBillings = async (params: BillingSearchParams): Promise<BillingSearchResponse> => {
+  const response = await api.get<BillingSearchResponse>('/api/v1/billings', {
+    params,
+  });
+  return response.data;
+};
+
+/**
+ * 2. 청구서 상세 조회 (HTML 템플릿 미리보기)
+ * GET /api/v1/billings/{billingId}/preview
+ * 
+ * @param billingId - 청구서 ID
+ * @returns 청구서 상세 정보 (이메일 제목 + HTML 본문 포함)
+ * 
+ * @example
+ * ```ts
+ * const detail = await getBillingPreview(1001);
+ * console.log(detail.htmlContent); // HTML 본문
+ * ```
+ */
+export const getBillingPreview = async (billingId: number): Promise<BillingDetailResponse> => {
+  const response = await api.get<BillingDetailResponse>(`/api/v1/billings/${billingId}/preview`);
+  return response.data;
+};
+
+/**
+ * 3. 강제 발송 요청 (청구서 즉시 재발송)
+ * POST /api/v1/billings/{billingId}/resend
+ * 
+ * @param billingId - 청구서 ID
+ * @param request - 재발송 사유
+ * @returns 발송 요청 결과
+ * 
+ * @example
+ * ```ts
+ * const result = await resendBilling(1001, {
+ *   reason: '고객 요청으로 인한 재발송'
+ * });
+ * ```
+ */
+export const resendBilling = async (
+  billingId: number,
+  request: BillingResendRequest
+): Promise<BillingResendResponse> => {
+  const response = await api.post<BillingResendResponse>(
+    `/api/v1/billings/${billingId}/resend`,
+    request
+  );
   return response.data;
 };
