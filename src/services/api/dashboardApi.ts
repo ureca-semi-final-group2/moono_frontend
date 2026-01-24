@@ -1,43 +1,19 @@
 import api from '../api';
-import type { DashboardStats } from '../../types/common.types';
-import type { SendStatus } from '../../types/user.types';
+import type { DashboardMetricsResponse } from '../../types/dashboard';
 
-// 대시보드 통계 조회
-export const getDashboardStats = async (): Promise<DashboardStats> => {
-  const response = await api.get<DashboardStats>('/api/admin/dashboard/stats');
+/**
+ * 대시보드 메트릭 조회
+ * GET /api/v1/dashboard/metrics
+ * 
+ * @returns 대시보드 메트릭 데이터 (총 회원 수, 이번 달 발송 개수, SMS 전환 개수)
+ * 
+ * @example
+ * ```ts
+ * const result = await getDashboardMetrics();
+ * console.log(result.data.totalMembers); // 15847
+ * ```
+ */
+export const getDashboardMetrics = async (): Promise<DashboardMetricsResponse> => {
+  const response = await api.get<DashboardMetricsResponse>('/api/v1/dashboard/metrics');
   return response.data;
-};
-
-// 최근 발송 내역 조회
-export interface RecentActivity {
-  id: number;
-  userName: string;
-  phoneNumber: string;
-  sendStatus: SendStatus;
-  timestamp: string;
-}
-
-export const getRecentActivities = async (limit: number = 10): Promise<RecentActivity[]> => {
-  const response = await api.get<RecentActivity[]>('/api/admin/dashboard/recent-activities', {
-    params: { limit },
-  });
-  return response.data;
-};
-
-// 대시보드 전체 데이터 조회 (통계 + 최근 내역)
-export interface DashboardData {
-  stats: DashboardStats;
-  recentActivities: RecentActivity[];
-}
-
-export const getDashboardData = async (): Promise<DashboardData> => {
-  const [stats, recentActivities] = await Promise.all([
-    getDashboardStats(),
-    getRecentActivities(10),
-  ]);
-
-  return {
-    stats,
-    recentActivities,
-  };
 };
