@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import {
   getFailLogs,
   sendBatchSms,
-} from '../services/api/emailFailLogApi';
+} from '../services/api/emailFailLogApi.mock';  // Mock API 사용 (테스트용)
+// } from '../services/api/emailFailLogApi';     // 실제 API 사용 시 주석 해제
 import type {
   FailLogItem,
   FailLogResponse,
 } from '../types/failure';
-import { SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants/messages.ts';
+import { SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants/messages';
 
 interface UseEmailFailuresReturn {
   // 데이터
