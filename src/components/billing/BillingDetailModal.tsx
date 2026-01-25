@@ -56,7 +56,7 @@ const BillingDetailModal = ({ isOpen, onClose, detail, isLoading }: BillingDetai
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
               <iframe
                 title="청구서 미리보기"
-                srcDoc={detail.htmlContent}
+                srcDoc={detail.htmlContent} // 백에서 만든 HTML 스크립트 들어감.
                 className="w-full min-h-[600px] border-0"
                 sandbox="allow-same-origin"
                 style={{ 
