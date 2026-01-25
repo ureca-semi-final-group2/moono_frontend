@@ -3,7 +3,7 @@ import type { ToastMessage, ToastType } from '../types/common.types';
 
 interface UseToastReturn {
   toasts: ToastMessage[];
-  showToast: (message: string, type?: ToastType) => void;
+  showToast: (message: string, type?: ToastType, duration?: number) => void;
   removeToast: (id: string) => void;
 }
 
@@ -13,13 +13,13 @@ interface UseToastReturn {
 const useToast = (): UseToastReturn => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const showToast = useCallback((message: string, type: ToastType = 'info') => {
+  const showToast = useCallback((message: string, type: ToastType = 'info', duration: number = 4000) => {
     const id = `toast-${Date.now()}-${Math.random()}`;
     const newToast: ToastMessage = {
       id,
       type,
       message,
-      duration: 3000,
+      duration,
     };
 
     setToasts((prev) => [...prev, newToast]);
