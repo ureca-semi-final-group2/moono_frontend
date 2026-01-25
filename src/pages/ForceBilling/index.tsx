@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import BillingSearchFilter from '../../components/billing/BillingSearchFilter';
 import BillingTable from '../../components/billing/BillingTable';
 import BillingDetailModal from '../../components/billing/BillingDetailModal';
@@ -30,12 +30,35 @@ const ForceBilling = () => {
     clearDetail,
   } = useForceBilling(showSuccessToast, showErrorToast);
 
-  const [currentSearchParams, setCurrentSearchParams] = useState<BillingSearchParams | null>(null);
+  // 현재 년/월을 기본값으로 설정
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth() + 1;
+
+  const [currentSearchParams, setCurrentSearchParams] = useState<BillingSearchParams>({
+    year: currentYear,
+    month: currentMonth,
+    page: 0,
+    size: 10,
+  });
+
+  // 페이지 진입 시 자동 조회
+  useEffect(() => {
+    handleSearch(currentSearchParams);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSearch = (params: BillingSearchParams) => {
     setCurrentSearchParams(params);
     handleSearch(params);
   };
+
+  /**
+   * 새로고침 버튼 핸들러
+   */
+  const onRefresh = useCallback(() => {
+    if (currentSearchParams) {
+      handleSearch(currentSearchParams);
+    }
+  }, [currentSearchParams, handleSearch]);
 
   const onViewDetail = (billingId: number) => {
     handleLoadDetail(billingId);
@@ -102,12 +125,38 @@ const ForceBilling = () => {
                   </span>
                 )}
               </p>
-              {/* [수정] totalCount -> totalElements, items -> content */}
-              {searchResult.totalElements > 0 && (
-                <p className="text-xs text-gray-500">
-                  현재 {searchResult.content.length}개 표시 중
-                </p>
-              )}
+              <div className="flex items-center gap-3">
+                {/* [수정] totalCount -> totalElements, items -> content */}
+                {searchResult.totalElements > 0 && (
+                  <p className="text-xs text-gray-500">
+                    현재 {searchResult.content.length}개 표시 중
+                  </p>
+                )}
+                {/* 새로고침 버튼 */}
+                <button
+                  onClick={onRefresh}
+                  disabled={isSearching}
+                  className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg 
+                             hover:bg-gray-50 transition-all duration-200 
+                             disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed
+                             flex items-center gap-1.5"
+                >
+                  <svg 
+                    className={`w-4 h-4 ${isSearching ? 'animate-spin' : ''}`} 
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path 
+                      strokeLinecap="round" 
+                      strokeLinejoin="round" 
+                      strokeWidth={2} 
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" 
+                    />
+                  </svg>
+                  {isSearching ? '새로고침 중...' : '새로고침'}
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -161,12 +210,11 @@ const ForceBilling = () => {
           </div>
         )}
 
-        {/* 초기 상태 (검색 전) */}
-        {!searchResult && !isSearching && (
+        {/* 로딩 상태 */}
+        {!searchResult && isSearching && (
           <div className="bg-white p-12 rounded-xl shadow-sm border border-gray-200 text-center">
-            <div className="text-6xl mb-4">🔍</div>
-            <p className="text-gray-600 font-medium text-lg">검색 조건을 입력하고 검색 버튼을 클릭하세요.</p>
-            <p className="text-gray-400 text-sm mt-2">년도와 월은 필수 입력 항목입니다.</p>
+            <div className="text-6xl mb-4 animate-pulse">⏳</div>
+            <p className="text-gray-600 font-medium text-lg">데이터를 불러오는 중...</p>
           </div>
         )}
       </div>
