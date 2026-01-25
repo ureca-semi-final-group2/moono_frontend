@@ -34,6 +34,7 @@ const BillingSearchFilter = ({ onSearch, isLoading }: BillingSearchFilterProps) 
   // 발송 상태 옵션
   const statusOptions: { value: SendStatus | ''; label: string }[] = [
     { value: '', label: '전체' },
+    { value: 'CREATED', label: '미발송' },
     { value: 'COMPLETED', label: '발송 성공' },
     { value: 'FAILED', label: '발송 실패' },
     { value: 'SEND_PENDING', label: '발송 대기' },

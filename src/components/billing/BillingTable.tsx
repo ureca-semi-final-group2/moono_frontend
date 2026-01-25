@@ -14,6 +14,11 @@ const BillingTable = ({ items, onViewDetail, onResend, isResending }: BillingTab
   const getStatusBadge = (status: BillingItem['sendStatus']) => {
     // [수정] 백엔드에서 내려올 수 있는 다양한 상태값을 모두 매핑합니다.
     const statusConfig = {
+      CREATED: {
+        bg: 'bg-gray-50',
+        text: 'text-gray-700',
+        label: '📋 미발송',
+      },
       COMPLETED: {
         bg: 'bg-green-50',
         text: 'text-green-700',
@@ -105,8 +110,17 @@ const BillingTable = ({ items, onViewDetail, onResend, isResending }: BillingTab
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {items.map((item) => {
-              // [수정] 완료 상태 체크 로직 보강
+              // [수정] 완료 상태 및 발송 대기 상태 체크 로직
               const isCompleted = item.sendStatus === 'COMPLETED' || item.sendStatus === 'SEND_SUCCESS';
+              const isPending = item.sendStatus === 'SEND_PENDING';
+              const isDisabled = isCompleted || isPending;
+
+              // 버튼 텍스트 결정
+              const getButtonText = () => {
+                if (isCompleted) return '🔒 발송완료';
+                if (isPending) return '⏳ 발송중';
+                return '📤 강제발송';
+              };
 
               return (
                 <tr key={item.billingId} className="hover:bg-[#FCE4EC] transition-colors duration-150">
@@ -127,14 +141,14 @@ const BillingTable = ({ items, onViewDetail, onResend, isResending }: BillingTab
                       </button>
                       <button
                         onClick={() => onResend(item.billingId)}
-                        disabled={isCompleted || isResending}
+                        disabled={isDisabled || isResending}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                          isCompleted
-                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'
+                          isDisabled
+                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200 opacity-60'
                             : 'bg-white text-[#E6007E] border-2 border-[#E6007E] hover:bg-[#E6007E] hover:text-white'
                         }`}
                       >
-                        {isCompleted ? '🔒 발송완료' : '📤 강제발송'}
+                        {getButtonText()}
                       </button>
                     </div>
                   </td>

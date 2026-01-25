@@ -2,12 +2,13 @@
 
 /**
  * 청구서 발송 상태
+ * - CREATED: 미발송 (정산 완료, 발송 전)
  * - COMPLETED: 발송 성공
  * - FAILED: 발송 실패
  * - SEND_PENDING: 발송 대기 중
  * - IN_QUIET_HOUR: 야간 시간대 대기
  */
-export type SendStatus = 'COMPLETED' | 'SEND_SUCCESS' | 'FAILED' | 'SEND_FAIL' | 'SEND_PENDING' | 'IN_QUIET_HOUR';
+export type SendStatus = 'CREATED' | 'COMPLETED' | 'SEND_SUCCESS' | 'FAILED' | 'SEND_FAIL' | 'SEND_PENDING' | 'IN_QUIET_HOUR';
 
 /**
  * 1. 청구서 목록 조회 요청 파라미터
