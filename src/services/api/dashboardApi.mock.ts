@@ -29,9 +29,19 @@ export const getDashboardMetrics = async (): Promise<DashboardMetricsResponse> =
   const response: DashboardMetricsResponse = {
     status: 'success',
     data: {
-      totalMembers: 15847,
-      monthlyBillSent: 2341,
-      smsConversion: 89,
+      totalMembers: 1000000,
+      monthlyBillSent: 1847,
+      smsConversion: 45,
+      memberDistribution: {
+        day15: 580000,
+        day21: 420000,
+      },
+      sendStatusDistribution: {
+        completed: 1570,
+        failed: 148,
+        sendPending: 92,
+        inQuietHour: 37,
+      },
     },
   };
 

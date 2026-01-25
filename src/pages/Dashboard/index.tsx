@@ -1,30 +1,40 @@
 import React from 'react';
-import { Users, Send, MessageSquare, RefreshCw } from 'lucide-react';
+import { Users, Send, MessageSquare, RefreshCw, Calendar } from 'lucide-react';
 import useDashboardMetrics from '../../hooks/useDashboardMetrics';
+import StatusDonutChart from '../../components/dashboard/StatusDonutChart';
+import { formatPercentage, formatNumber } from '../../utils/dashboard';
 
-// 카드 컴포넌트 (증감률 제거 버전)
+// 기본 카드 컴포넌트
 interface StatCardProps {
   title: string;
   value: number;
   icon: React.ReactNode;
-  color: string; // 아이콘 배경색 포인트
+  color: string;
+  children?: React.ReactNode; // 추가 정보 영역
 }
 
-const StatCard = ({ title, value, icon, color }: StatCardProps) => {
+const StatCard = ({ title, value, icon, color, children }: StatCardProps) => {
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between h-36">
-      <div className="flex justify-between items-start">
-        <div className={`p-3 rounded-lg bg-opacity-10 ${color.replace('text-', 'bg-')}`}>
-          {/* 아이콘 색상은 부모에서 전달받은 컬러 클래스 활용 */}
-          <span className={color}>{icon}</span>
-        </div>
+    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col flex-1">
+      {/* 아이콘 */}
+      <div className={`p-3 rounded-lg bg-opacity-10 ${color.replace('text-', 'bg-')} w-fit`}>
+        <span className={color}>{icon}</span>
       </div>
-      <div>
-        <h3 className="text-3xl font-bold text-[#333333] mt-2">
+      
+      {/* 메인 콘텐츠 (숫자 + 타이틀) */}
+      <div className="mt-4">
+        <h3 className="text-3xl font-bold text-[#333333]">
           {value.toLocaleString()}
         </h3>
         <p className="text-sm text-[#666666] mt-1">{title}</p>
       </div>
+      
+      {/* 추가 정보 영역 */}
+      {children && (
+        <div className="mt-4 pt-4 border-t border-gray-100">
+          {children}
+        </div>
+      )}
     </div>
   );
 };
@@ -63,34 +73,97 @@ const Dashboard = () => {
           데이터 로딩 중...
         </div>
       ) : metrics ? (
-        <>
-          {/* 3열 그리드로 변경 (lg:grid-cols-3) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <StatCard 
-              title="총 회원 수" 
-              value={metrics.totalMembers} 
-              icon={<Users size={24} />}
-              color="text-pink-500" // U+ 핑크 계열
-            />
-            <StatCard 
-              title="이번 달 청구서 발송" 
-              value={metrics.monthlyBillSent} 
-              icon={<Send size={24} />}
-              color="text-green-500" // 성공 녹색 계열
-            />
-            <StatCard 
-              title="SMS 전환 (실패 건)" 
-              value={metrics.smsConversion} 
-              icon={<MessageSquare size={24} />}
-              color="text-orange-500" // 대기/경고 주황 계열
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 items-stretch">
+          {/* 왼쪽: 카드 영역 (4/10) */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            {/* 총 회원 수 카드 (발송일별 분포 포함) - 더 크게 */}
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex-1">
+              <div className="p-3 rounded-lg bg-pink-500/10 w-fit">
+                <Users size={24} className="text-pink-500" />
+              </div>
+              <div className="mt-4">
+                <h3 className="text-4xl font-bold text-[#333333]">
+                  {metrics.totalMembers.toLocaleString()}
+                </h3>
+                <p className="text-sm text-[#666666] mt-1">총 회원 수</p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-gray-100 space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center text-[#666666]">
+                    <Calendar size={14} className="mr-1" />
+                    <span>15일</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[#333333]">
+                      {formatNumber(metrics.memberDistribution.day15)}
+                    </span>
+                    <span className="text-xs text-[#999999] ml-1">
+                      ({formatPercentage(metrics.memberDistribution.day15, metrics.totalMembers)})
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center text-[#666666]">
+                    <Calendar size={14} className="mr-1" />
+                    <span>21일</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[#333333]">
+                      {formatNumber(metrics.memberDistribution.day21)}
+                    </span>
+                    <span className="text-xs text-[#999999] ml-1">
+                      ({formatPercentage(metrics.memberDistribution.day21, metrics.totalMembers)})
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 하단 2열 그리드: 이번 달 청구서 발송 + SMS 전환 */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* 이번 달 청구서 발송 */}
+              <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div className="p-2 rounded-lg bg-green-500/10 w-fit">
+                  <Send size={20} className="text-green-500" />
+                </div>
+                <div className="mt-3">
+                  <h3 className="text-2xl font-bold text-[#333333]">
+                    {metrics.monthlyBillSent.toLocaleString()}
+                  </h3>
+                  <p className="text-xs text-[#666666] mt-1">이번 달 청구서 발송</p>
+                </div>
+              </div>
+
+              {/* SMS 전환 (실패 건) */}
+              <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                <div className="p-2 rounded-lg bg-orange-500/10 w-fit">
+                  <MessageSquare size={20} className="text-orange-500" />
+                </div>
+                <div className="mt-3">
+                  <h3 className="text-2xl font-bold text-[#333333]">
+                    {metrics.smsConversion.toLocaleString()}
+                  </h3>
+                  <p className="text-xs text-[#666666] mt-1">SMS 전환 (실패 건)</p>
+                </div>
+                <div className="mt-3 pt-3 border-t border-gray-100">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#666666]">실패율</span>
+                    <span className="font-semibold text-[#EF4444]">
+                      {formatPercentage(metrics.smsConversion, metrics.monthlyBillSent)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          
-          {/* 하단 여백 채우기용 (추후 개발) */}
-          <div className="h-96 bg-white rounded-xl shadow-sm border border-gray-100 p-8 flex flex-col items-center justify-center text-gray-400">
-            <span>차트 영역 준비 중...</span>
+
+          {/* 오른쪽: 발송 상태 분포 차트 (6/10) */}
+          <div className="lg:col-span-6">
+          <StatusDonutChart 
+            distribution={metrics.sendStatusDistribution}
+          />
           </div>
-        </>
+        </div>
       ) : null}
     </div>
   );
