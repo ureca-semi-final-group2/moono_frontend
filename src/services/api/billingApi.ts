@@ -7,6 +7,10 @@ import type {
   BillingResendResponse
 } from '../../types/billing';
 
+// 목업 데이터 지움
+// 이미 biilingApi 에서 청구서 검색 시 유저 검색 기능도 포함하고 있기때문에
+// userApi.ts 삭제
+
 /**
  * 1. 청구서 목록 조회 (검색)
  * GET /api/v1/billings

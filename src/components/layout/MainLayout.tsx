@@ -6,7 +6,7 @@ const MainLayout = () => {
   const menus = [
     { name: '대시보드', path: '/', icon: <LayoutDashboard size={20} /> },
     { name: '발송 실패 내역 (SMS 전환)', path: '/failure-history', icon: <AlertCircle size={20} /> },
-    { name: '유저 검색 및 강제 발송', path: '/user-search', icon: <Search size={20} /> },
+    { name: '유저 검색 및 강제 발송', path: '/send-force', icon: <Search size={20} /> },
   ];
 
   return (

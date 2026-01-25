@@ -38,13 +38,16 @@ export interface BillingItem {
 
 /**
  * 3. 청구서 목록 조회 응답
+ * [List 형태를 content 로 변경] - 자바의 Page 구조에 맞춰야함
+ * items → content, totalCount → totalElements 로 변경
  * GET /api/v1/billings
  */
 export interface BillingSearchResponse {
-  totalCount: number;      // 전체 청구서 개수
+  content: BillingItem[];  // 청구서 목록
+  totalElements: number;   // 전채 개수 
   totalPages: number;      // 전체 페이지 수
-  currentPage: number;     // 현재 페이지 번호
-  items: BillingItem[];    // 청구서 목록
+  number: number;
+  size: number;
 }
 
 /**
