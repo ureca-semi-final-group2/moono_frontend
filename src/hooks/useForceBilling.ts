@@ -3,17 +3,16 @@ import {
   searchBillings, 
   getBillingPreview, 
   resendBilling 
-// } from '../services/api/billingApi';   // 실제 백엔드 API
-} from '../services/api/billingApi.mock';   // Mock API (테스트용)
+} from '../services/api/billingApi';   
+
 import type { 
   BillingSearchParams, 
   BillingSearchResponse, 
   BillingDetailResponse,
-  BillingItem 
 } from '../types/billing';
 import { SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants/messages';
 
-interface UseBillingSearchReturn {
+interface UseForceBillingReturn {
   // 상태
   searchResult: BillingSearchResponse | null;
   billingDetail: BillingDetailResponse | null;
@@ -32,31 +31,11 @@ interface UseBillingSearchReturn {
 
 /**
  * 청구서 검색 및 관리 커스텀 훅
- * 
- * 기능:
- * 1. 청구서 목록 검색 (년/월/키워드/상태로 필터링)
- * 2. 청구서 상세 조회 (HTML 템플릿)
- * 3. 청구서 강제 재발송
- * 
- * @param onSuccess - 성공 시 호출될 콜백 (토스트 메시지 등)
- * @param onError - 실패 시 호출될 콜백 (토스트 메시지 등)
- * 
- * @example
- * ```tsx
- * const { 
- *   searchResult, 
- *   handleSearch, 
- *   handleLoadDetail 
- * } = useBillingSearch(
- *   (msg) => toast.success(msg),
- *   (msg) => toast.error(msg)
- * );
- * ```
  */
-const useBillingSearch = (
+const useForceBilling = (
   onSuccess?: (message: string) => void,
   onError?: (message: string) => void
-): UseBillingSearchReturn => {
+): UseForceBillingReturn => {
   // 검색 결과 상태
   const [searchResult, setSearchResult] = useState<BillingSearchResponse | null>(null);
   
@@ -75,18 +54,19 @@ const useBillingSearch = (
    * 1. 청구서 목록 검색
    */
   const handleSearch = async (params: BillingSearchParams) => {
-    try {
-      // 필수 파라미터 검증
-      if (!params.year || !params.month) {
-        const errorMsg = ERROR_MESSAGES.REQUIRED_PARAMS;
-        setError(errorMsg);
-        onError?.(errorMsg);
-        return;
-      }
+    // 필수 파라미터 검증 (try 밖에서 하는 게 깔끔합니다)
+    if (!params.year || !params.month) {
+      const msg = '년도와 월을 선택해주세요.';
+      setError(msg);
+      onError?.(msg);
+      return;
+    }
 
+    try {
       setIsSearching(true);
       setError(null);
 
+      // 백엔드 API 호출 (Page 객체 반환됨)
       const data = await searchBillings(params);
       setSearchResult(data);
 
@@ -95,7 +75,7 @@ const useBillingSearch = (
       const errorMessage = error.message || ERROR_MESSAGES.SEARCH_FAILED;
       setError(errorMessage);
       onError?.(errorMessage);
-      console.error('Search error:', error);
+      setSearchResult(null); // 에러나면 결과 초기화
     } finally {
       setIsSearching(false);
     }
@@ -134,18 +114,21 @@ const useBillingSearch = (
       await resendBilling(billingId, { reason });
 
       // 성공 시 검색 결과에서 해당 청구서의 상태를 업데이트 (낙관적 UI)
-      if (searchResult) {
-        setSearchResult({
-          ...searchResult,
-          items: searchResult.items.map((item: BillingItem) =>
-            item.billingId === billingId
-              ? { ...item, sendStatus: 'SEND_PENDING' as const }
-              : item
-          ),
-        });
-      }
+      setSearchResult((prev) => {
+        if (!prev) return null; // 데이터가 없으면 패스
 
-      onSuccess?.(SUCCESS_MESSAGES.RESEND_SUCCESS);
+        return {
+          ...prev, // 전체 개수 등 다른 정보 유지
+          content: prev.content.map((content) =>
+            content.billingId === billingId
+              // as const를 붙여야 타입 에러가 안 납니다.
+              ? { ...content, sendStatus: 'SEND_PENDING' as const } 
+              : content
+          ),
+        };
+      });
+
+      onSuccess?.(SUCCESS_MESSAGES.RESEND_SUCCESS || '재발송 요청 성공');
 
     } catch (err) {
       const error = err as Error;
@@ -153,7 +136,7 @@ const useBillingSearch = (
       setError(errorMessage);
       onError?.(errorMessage);
       console.error('Resend error:', error);
-      throw error; // 상위에서 처리할 수 있도록 throw
+      // throw error; // 여기서 에러를 다시 던질지 말지는 선택사항 (UI에서 별도 처리 안하면 제거)
     } finally {
       setIsResending(false);
     }
@@ -191,4 +174,4 @@ const useBillingSearch = (
   };
 };
 
-export default useBillingSearch;
+export default useForceBilling;
