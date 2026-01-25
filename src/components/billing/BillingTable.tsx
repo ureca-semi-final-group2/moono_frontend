@@ -71,6 +71,15 @@ const BillingTable = ({ items, onViewDetail, onResend, isResending }: BillingTab
     return `${amount.toLocaleString('ko-KR')}원`;
   };
 
+  /**
+   * 이메일 마스킹 처리
+   * 예: moono@uplus.co.kr → mo***@uplus.co.kr
+   */
+  const maskEmail = (email: string) => {
+    if (!email) return '-';
+    return email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
+  };
+
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     const date = new Date(dateString);
@@ -126,7 +135,7 @@ const BillingTable = ({ items, onViewDetail, onResend, isResending }: BillingTab
                 <tr key={item.billingId} className="hover:bg-[#FCE4EC] transition-colors duration-150">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{item.billingId}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.userName}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{item.userEmail}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{maskEmail(item.userEmail)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">{formatAmount(item.totalAmount)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{item.billingMonth}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(item.billingDate)}</td>
