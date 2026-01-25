@@ -1,15 +1,20 @@
 import { useState } from 'react';
 import { RefreshCw, Send, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import Modal from '../../components/common/Modal';
+import { ToastContainer } from '../../components/common/Toast';
 import useEmailFailures from '../../hooks/useEmailFailures';
+import useToast from '../../hooks/useToast';
 
 const FailureHistory = () => {
   // 모달 상태
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Toast 메시지 함수 (임시로 alert 사용)
-  const showSuccess = (msg: string) => alert(`✅ ${msg}`);
-  const showError = (msg: string) => alert(`❌ ${msg}`);
+  // Toast 훅
+  const { toasts, showToast, removeToast } = useToast();
+
+  // Toast 메시지 함수
+  const showSuccess = (msg: string) => showToast(msg, 'success');
+  const showError = (msg: string) => showToast(msg, 'error');
 
   // Hook 사용 (Mock API 연동)
   const {
@@ -56,7 +61,7 @@ const FailureHistory = () => {
           <button 
             onClick={() => {
               if (totalCount === 0) {
-                alert('발송할 내역이 없습니다.');
+                showToast('발송할 내역이 없습니다.', 'warning');
                 return;
               }
               setIsModalOpen(true);
@@ -153,6 +158,9 @@ const FailureHistory = () => {
           * 발송 완료된 건은 자동으로 목록에서 사라집니다.
         </p>
       </Modal>
+
+      {/* 토스트 알림 */}
+      <ToastContainer toasts={toasts} onClose={removeToast} />
     </div>
   );
 };

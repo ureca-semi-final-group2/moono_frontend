@@ -117,6 +117,7 @@ const useEmailFailures = (
    * - 요청만 보내고 즉시 "완료" 표시
    * - 실제 발송은 백엔드에서 비동기로 처리
    * - 응답을 기다리지 않음 (timeout 방지)
+   * - 사용자가 직접 새로고침하여 결과 확인
    */
   const handleBatchSendSms = async () => {
     setIsSending(true);
@@ -136,15 +137,10 @@ const useEmailFailures = (
       });
 
     // 즉시 성공 메시지 표시 (응답 기다리지 않음)
-    const successMessage = `${pendingCount.toLocaleString()}건 발송 요청 완료!`;
+    const successMessage = `${pendingCount.toLocaleString()}건 SMS 발송 요청 완료! 잠시 후 새로고침 해주세요.`;
     onSuccess?.(successMessage);
     
     setIsSending(false);
-
-    // 잠시 후 목록 새로고침 (백엔드 처리 시간 고려)
-    setTimeout(() => {
-      fetchFailLogs(0);
-    }, 2000); // 2초 후 새로고침
   };
 
   /**
