@@ -25,9 +25,10 @@ export interface BillingSearchParams {
 
 /**
  * 2. 청구서 항목 (목록 조회 응답의 items 내부)
+ * [수정] billingId를 string으로 변경 - Java Long 타입의 정밀도 손실 방지
  */
 export interface BillingItem {
-  billingId: number;       // 청구서 ID
+  billingId: string;       // 청구서 ID (Long 정밀도 손실 방지를 위해 string)
   publicInfoId: string;    // 공개 정보 ID (예: "PUB-001")
   userName: string;        // 사용자 이름
   userEmail: string;       // 사용자 이메일
@@ -56,7 +57,7 @@ export interface BillingSearchResponse {
  * GET /api/v1/billings/{billingId}/preview
  */
 export interface BillingDetailResponse {
-  billingId: number;       // 청구서 ID
+  billingId: string;       // 청구서 ID (Long 정밀도 손실 방지를 위해 string)
   userName: string;        // 사용자 이름
   userEmail: string;       // 사용자 이메일 (마스킹된 상태: mo***@uplus.co.kr)
   billingMonth: string;    // 청구 월 (YYYY-MM 형식)
