@@ -64,7 +64,11 @@ const ForceBilling = () => {
   }, [currentSearchParams, handleSearch]);
 
   const onViewDetail = (billingId: string) => {
-    handleLoadDetail(billingId);
+    if (currentSearchParams.year && currentSearchParams.month) {
+      handleLoadDetail(billingId, currentSearchParams.year, currentSearchParams.month);
+    } else {
+      showErrorToast('년도와 월 정보가 없습니다.');
+    }
   };
 
   const onResend = async (billingId: string) => {
@@ -73,10 +77,14 @@ const ForceBilling = () => {
     );
 
     if (confirmed) {
-      try {
-        await handleResend(billingId, '관리자 강제 발송 요청');
-      } catch {
-        // 에러는 훅에서 처리됨
+      if (currentSearchParams.year && currentSearchParams.month) {
+        try {
+          await handleResend(billingId, currentSearchParams.year, currentSearchParams.month, '관리자 강제 발송 요청');
+        } catch {
+          // 에러는 훅에서 처리됨
+        }
+      } else {
+        showErrorToast('년도와 월 정보가 없습니다.');
       }
     }
   };

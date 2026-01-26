@@ -23,8 +23,8 @@ interface UseForceBillingReturn {
   
   // 액션
   handleSearch: (params: BillingSearchParams) => Promise<void>;
-  handleLoadDetail: (billingId: string) => Promise<void>;
-  handleResend: (billingId: string, reason: string) => Promise<void>;
+  handleLoadDetail: (billingId: string, year: number, month: number) => Promise<void>;
+  handleResend: (billingId: string, year: number, month: number, reason: string) => Promise<void>;
   clearDetail: () => void;
   clearError: () => void;
 }
@@ -127,10 +127,42 @@ const useForceBilling = (
 
     } catch (err) {
       const error = err as Error;
-      const errorMessage = error.message || ERROR_MESSAGES.BILLING_DETAIL_FAILED;
+      
+      // 에러 상세 정보 로깅
+      console.error('Load detail error:', {
+        message: error.message,
+        billingId: billingId,
+        year,
+        month,
+        error: error,
+        status: (error as any).status,
+        responseData: (error as any).responseData,
+        stack: error.stack
+      });
+      
+      // 백엔드에서 보낸 상세 에러 메시지가 있으면 사용
+      let errorMessage = error.message || ERROR_MESSAGES.BILLING_DETAIL_FAILED;
+      
+      // 400 에러인 경우 더 자세한 메시지 제공
+      if ((error as any).status === 400) {
+        const responseData = (error as any).responseData;
+        if (responseData) {
+          if (typeof responseData === 'string') {
+            errorMessage = responseData;
+          } else if (responseData.message) {
+            errorMessage = responseData.message;
+          } else if (responseData.error) {
+            errorMessage = responseData.error;
+          } else {
+            errorMessage = `잘못된 요청입니다. (청구서 ID: ${billingId})`;
+          }
+        } else {
+          errorMessage = `잘못된 요청입니다. 청구서 ID를 확인해주세요. (ID: ${billingId})`;
+        }
+      }
+      
       setError(errorMessage);
       onError?.(errorMessage);
-      console.error('Load detail error:', error);
     } finally {
       setIsLoadingDetail(false);
       isLoadingDetailRef.current = false;
