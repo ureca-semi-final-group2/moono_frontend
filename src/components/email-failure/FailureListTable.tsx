@@ -2,7 +2,6 @@ import { Eye, Send, RefreshCw } from 'lucide-react';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
 import Pagination from '../common/Pagination';
-import ParseStatusBadge from './ParseStatusBadge';
 import type { EmailFailLogItem } from '../../types/failure';
 import { SMS_STATUS_LABELS } from '../../constants/status';
 import { INFO_MESSAGES } from '../../constants/messages';
@@ -118,9 +117,6 @@ const FailureListTable = ({
                     유저 정보
                   </th>
                   <th className="px-6 py-4 text-left text-sm font-bold text-dark-gray">
-                    파싱 상태
-                  </th>
-                  <th className="px-6 py-4 text-left text-sm font-bold text-dark-gray">
                     SMS 상태
                   </th>
                   <th className="px-6 py-4 text-center text-sm font-bold text-dark-gray">
@@ -155,11 +151,6 @@ const FailureListTable = ({
                         <p className="text-xs text-medium-gray mt-1">
                           {item.phoneNumber || parsedData?.phoneNumber || '-'}
                         </p>
-                      </td>
-
-                      {/* 파싱 상태 */}
-                      <td className="px-6 py-4">
-                        <ParseStatusBadge status={item.parseStatus} />
                       </td>
 
                       {/* SMS 상태 */}
