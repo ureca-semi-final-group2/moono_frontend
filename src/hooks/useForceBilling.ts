@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { 
   searchBillings, 
   getBillingPreview, 
@@ -31,6 +31,7 @@ interface UseForceBillingReturn {
 
 /**
  * 청구서 검색 및 관리 커스텀 훅
+ * - 중복 요청 방지 기능 포함 (커넥션 풀 고갈 방지)
  */
 const useForceBilling = (
   onSuccess?: (message: string) => void,
@@ -50,17 +51,31 @@ const useForceBilling = (
   // 에러 상태
   const [error, setError] = useState<string | null>(null);
 
+  // 중복 요청 방지를 위한 ref
+  const isSearchingRef = useRef(false);
+  const isLoadingDetailRef = useRef(false);
+  const isResendingRef = useRef(false);
+
   /**
    * 1. 청구서 목록 검색
+   * - 중복 요청 방지: 이미 검색 중이면 무시
    */
-  const handleSearch = async (params: BillingSearchParams) => {
-    // 필수 파라미터 검증 (try 밖에서 하는 게 깔끔합니다)
+  const handleSearch = useCallback(async (params: BillingSearchParams) => {
+    // 필수 파라미터 검증
     if (!params.year || !params.month) {
       const msg = '년도와 월을 선택해주세요.';
       setError(msg);
       onError?.(msg);
       return;
     }
+
+    // 이미 검색 중이면 중복 요청 방지
+    if (isSearchingRef.current) {
+      console.log('[Billing] 이미 검색 중입니다. 중복 요청을 무시합니다.');
+      return;
+    }
+
+    isSearchingRef.current = true;
 
     try {
       setIsSearching(true);
@@ -78,13 +93,23 @@ const useForceBilling = (
       setSearchResult(null); // 에러나면 결과 초기화
     } finally {
       setIsSearching(false);
+      isSearchingRef.current = false;
     }
-  };
+  }, [onError]);
 
   /**
    * 2. 청구서 상세 조회 (HTML 템플릿)
+   * - 중복 요청 방지
    */
-  const handleLoadDetail = async (billingId: number) => {
+  const handleLoadDetail = useCallback(async (billingId: number) => {
+    // 이미 상세 조회 중이면 중복 요청 방지
+    if (isLoadingDetailRef.current) {
+      console.log('[Billing] 이미 상세 조회 중입니다. 중복 요청을 무시합니다.');
+      return;
+    }
+
+    isLoadingDetailRef.current = true;
+
     try {
       setIsLoadingDetail(true);
       setError(null);
@@ -100,13 +125,23 @@ const useForceBilling = (
       console.error('Load detail error:', error);
     } finally {
       setIsLoadingDetail(false);
+      isLoadingDetailRef.current = false;
     }
-  };
+  }, [onError]);
 
   /**
    * 3. 청구서 강제 재발송
+   * - 중복 요청 방지
    */
-  const handleResend = async (billingId: number, reason: string) => {
+  const handleResend = useCallback(async (billingId: number, reason: string) => {
+    // 이미 재발송 중이면 중복 요청 방지
+    if (isResendingRef.current) {
+      console.log('[Billing] 이미 재발송 중입니다. 중복 요청을 무시합니다.');
+      return;
+    }
+
+    isResendingRef.current = true;
+
     try {
       setIsResending(true);
       setError(null);
@@ -136,25 +171,25 @@ const useForceBilling = (
       setError(errorMessage);
       onError?.(errorMessage);
       console.error('Resend error:', error);
-      // throw error; // 여기서 에러를 다시 던질지 말지는 선택사항 (UI에서 별도 처리 안하면 제거)
     } finally {
       setIsResending(false);
+      isResendingRef.current = false;
     }
-  };
+  }, [onSuccess, onError]);
 
   /**
    * 상세 정보 초기화 (모달 닫을 때 사용)
    */
-  const clearDetail = () => {
+  const clearDetail = useCallback(() => {
     setBillingDetail(null);
-  };
+  }, []);
 
   /**
    * 에러 초기화
    */
-  const clearError = () => {
+  const clearError = useCallback(() => {
     setError(null);
-  };
+  }, []);
 
   return {
     // 상태
