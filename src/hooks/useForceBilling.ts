@@ -43,6 +43,7 @@ const useForceBilling = (
   // 청구서 상세 상태
   const [billingDetail, setBillingDetail] = useState<BillingDetailResponse | null>(null);
   
+  const [currentDate, setCurrentDate] = useState<{ year: number; month: number } | null>(null);
   // 로딩 상태
   const [isSearching, setIsSearching] = useState(false);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
@@ -84,6 +85,7 @@ const useForceBilling = (
       // 백엔드 API 호출 (Page 객체 반환됨)
       const data = await searchBillings(params);
       setSearchResult(data);
+      setCurrentDate({ year: params.year, month: params.month });
 
     } catch (err) {
       const error = err as Error;
@@ -102,6 +104,11 @@ const useForceBilling = (
    * - 중복 요청 방지
    */
   const handleLoadDetail = useCallback(async (billingId: string) => {
+    if (!currentDate) {
+      onError?.("검색 기준 날짜 정보가 없습니다.");
+      return;
+    }
+
     // 이미 상세 조회 중이면 중복 요청 방지
     if (isLoadingDetailRef.current) {
       console.log('[Billing] 이미 상세 조회 중입니다. 중복 요청을 무시합니다.');
@@ -114,7 +121,8 @@ const useForceBilling = (
       setIsLoadingDetail(true);
       setError(null);
 
-      const data = await getBillingPreview(billingId);
+      //const data = await getBillingPreview(billingId);
+      const data = await getBillingPreview(billingId, currentDate.year, currentDate.month);
       setBillingDetail(data);
 
     } catch (err) {
@@ -134,6 +142,11 @@ const useForceBilling = (
    * - 중복 요청 방지
    */
   const handleResend = useCallback(async (billingId: string, reason: string) => {
+    if (!currentDate) {
+      onError?.("검색 기준 날짜 정보가 없습니다.");
+      return;
+    }
+    
     // 이미 재발송 중이면 중복 요청 방지
     if (isResendingRef.current) {
       console.log('[Billing] 이미 재발송 중입니다. 중복 요청을 무시합니다.');
@@ -146,8 +159,8 @@ const useForceBilling = (
       setIsResending(true);
       setError(null);
 
-      await resendBilling(billingId, { reason });
-
+      //await resendBilling(billingId, { reason });
+      await resendBilling(billingId, currentDate.year, currentDate.month, { reason });
       // 성공 시 검색 결과에서 해당 청구서의 상태를 업데이트 (낙관적 UI)
       setSearchResult((prev) => {
         if (!prev) return null; // 데이터가 없으면 패스
