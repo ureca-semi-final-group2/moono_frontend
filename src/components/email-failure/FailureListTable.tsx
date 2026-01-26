@@ -1,7 +1,7 @@
 import { Send, RefreshCw } from 'lucide-react';
+import Pagination from '../common/Pagination';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
-import Pagination from '../common/Pagination';
 import type { EmailFailLogItem } from '../../types/failure';
 import { SMS_STATUS_LABELS } from '../../constants/status';
 import { INFO_MESSAGES } from '../../constants/messages';
