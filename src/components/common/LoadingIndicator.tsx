@@ -1,23 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react'; // ✅ useRef 추가
 
 interface LoadingIndicatorProps {
-  /** 로딩 상태 */
   isLoading: boolean;
-  /** 표시할 메시지 */
   message?: string;
-  /** 경과 시간 표시 여부 (기본: true) */
   showElapsedTime?: boolean;
-  /** 오래 걸린다는 안내 표시까지의 시간(초) (기본: 5초) */
   longLoadingThreshold?: number;
-  /** 커스텀 스타일 클래스 */
   className?: string;
 }
 
-/**
- * 로딩 인디케이터 컴포넌트
- * - 경과 시간 표시
- * - 오래 걸릴 경우 안내 메시지 표시
- */
 const LoadingIndicator = ({
   isLoading,
   message = '데이터를 불러오는 중...',
@@ -26,22 +16,33 @@ const LoadingIndicator = ({
   className = '',
 }: LoadingIndicatorProps) => {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  
+  // ✅ 1. useRef는 반드시 컴포넌트 최상단에서 선언해야 합니다.
+  // ✅ 2. 브라우저 환경의 타이머는 number 타입을 가집니다. (NodeJS 에러 방지)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setInterval> | null = null;
-
     if (isLoading) {
       setElapsedSeconds(0);
-      timer = setInterval(() => {
+      // ✅ 기존의 중복 타이머가 있다면 제거
+      if (timerRef.current) clearInterval(timerRef.current);
+      
+      timerRef.current = setInterval(() => {
         setElapsedSeconds((prev) => prev + 1);
       }, 1000);
     } else {
+      // 로딩 종료 시 초기화
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
       setElapsedSeconds(0);
     }
 
+    // ✅ 클린업 함수
     return () => {
-      if (timer) {
-        clearInterval(timer);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
       }
     };
   }, [isLoading]);
@@ -64,17 +65,14 @@ const LoadingIndicator = ({
         </div>
       </div>
 
-      {/* 메인 메시지 */}
       <p className="text-gray-600 font-medium text-lg">{message}</p>
 
-      {/* 경과 시간 표시 */}
       {showElapsedTime && elapsedSeconds > 0 && (
         <p className="text-gray-400 text-sm mt-2">
           경과 시간: {elapsedSeconds}초
         </p>
       )}
 
-      {/* 오래 걸릴 때 추가 안내 */}
       {isLongLoading && (
         <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
           <p className="text-amber-700 text-sm">

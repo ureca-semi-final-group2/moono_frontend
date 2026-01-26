@@ -3,6 +3,7 @@ import useDashboardMetrics from '../../hooks/useDashboardMetrics';
 import StatusDonutChart from '../../components/dashboard/StatusDonutChart';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import { formatPercentage, formatNumber } from '../../utils/dashboard';
+import MonthlyTrendChart from '../../components/dashboard/MonthlyTrendChart';
 
 const Dashboard = () => {
   const { metrics, isLoading, error, refresh } = useDashboardMetrics();
@@ -142,6 +143,11 @@ const Dashboard = () => {
             distribution={metrics.sendStatusDistribution}
           />
           </div>
+
+          <div className="w-full">
+            <MonthlyTrendChart data={metrics.monthlyTrends} />
+          </div>
+
         </div>
       ) : null}
     </div>
