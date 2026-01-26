@@ -143,13 +143,13 @@ const BillingTable = ({ items, onViewDetail, onResend, isResending }: BillingTab
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => onViewDetail(item.billingId)}
+                        onClick={() => onViewDetail(String(item.billingId))}
                         className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                       >
                         📄 상세보기
                       </button>
                       <button
-                        onClick={() => onResend(item.billingId)}
+                        onClick={() => onResend(String(item.billingId))}
                         disabled={isDisabled || isResending}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
                           isDisabled
