@@ -1,4 +1,4 @@
-import { Eye, Send, RefreshCw } from 'lucide-react';
+import { Send, RefreshCw } from 'lucide-react';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
 import Pagination from '../common/Pagination';
@@ -12,7 +12,6 @@ interface FailureListTableProps {
   currentPage: number;
   pageSize: number;
   onPageChange: (page: number) => void;
-  onViewDetail: (item: EmailFailLogItem) => void;
   onBulkSendSms: () => void;
   onRefresh: () => void;
   isLoading?: boolean;
@@ -29,7 +28,6 @@ const FailureListTable = ({
   currentPage,
   pageSize,
   onPageChange,
-  onViewDetail,
   onBulkSendSms,
   onRefresh,
   isLoading = false,
@@ -119,9 +117,6 @@ const FailureListTable = ({
                   <th className="px-6 py-4 text-left text-sm font-bold text-dark-gray">
                     SMS 상태
                   </th>
-                  <th className="px-6 py-4 text-center text-sm font-bold text-dark-gray">
-                    액션
-                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -158,22 +153,6 @@ const FailureListTable = ({
                         <Badge variant={getSmsStatusVariant(item.smsSendStatus)}>
                           {SMS_STATUS_LABELS[item.smsSendStatus]}
                         </Badge>
-                      </td>
-
-                      {/* 액션 버튼 */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center justify-center">
-                          {/* 상세 조회 버튼 */}
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => onViewDetail(item)}
-                            title="청구서 상세 조회"
-                          >
-                            <Eye className="w-4 h-4" />
-                            상세
-                          </Button>
-                        </div>
                       </td>
                     </tr>
                   );

@@ -21,8 +21,7 @@ export interface FailLogItem {
   userName: string;            // 사용자 이름
   name: string;                // 이름 (호환용)
   phoneNumber: string;         // 마스킹된 상태로 제공 (예: ***-****-5678)
-  parseStatus: ParseStatus;    // 파싱 상태
-  smsSendStatus: SmsStatus;    // SMS 발송 상태
+  smsSendStatus: 'SUCCESS' | 'PENDING' ;  // SMS 발송 상태
   payload: string;             // JSON 페이로드 (청구서 정보 등)
   status: 'PENDING';           // 현재는 PENDING 상태만 조회됨
 }
