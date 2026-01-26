@@ -44,7 +44,7 @@ interface UseDashboardMetricsReturn {
  * );
  * ```
  */
-const useDashboardMetrics = (): UseDashboardMetricsReturn => {
+const useDashboardMetrics = (year?: number, month?: number): UseDashboardMetricsReturn => {
   // 데이터 상태
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   
@@ -84,7 +84,7 @@ const useDashboardMetrics = (): UseDashboardMetricsReturn => {
       setError(null);
 
       // API 호출
-      const response = await getDashboardMetrics();
+      const response = await getDashboardMetrics(year, month);
       
       // 상태 업데이트
       setMetrics(response.data);
@@ -104,7 +104,7 @@ const useDashboardMetrics = (): UseDashboardMetricsReturn => {
       setIsLoading(false);
       isRequestingRef.current = false;
     }
-  }, []);
+  }, [year, month]);
 
   /**
    * 메트릭 새로고침
