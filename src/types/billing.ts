@@ -81,6 +81,6 @@ export interface BillingResendRequest {
 export interface BillingResendResponse {
   success: boolean;        // 성공 여부
   message: string;         // 응답 메시지
-  billingId: number;       // 청구서 ID
+  billingId: string;       // 청구서 ID (Long 정밀도 손실 방지를 위해 string)
   requestedAt: string;     // 요청 시각 (ISO 8601 형식)
 }
