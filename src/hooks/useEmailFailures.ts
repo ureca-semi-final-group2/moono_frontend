@@ -8,7 +8,7 @@ import type {
   FailLogItem,
   FailLogResponse,
 } from '../types/failure';
-import { SUCCESS_MESSAGES, ERROR_MESSAGES } from '../constants/messages';
+import { ERROR_MESSAGES } from '../constants/messages';
 
 interface UseEmailFailuresReturn {
   // 데이터

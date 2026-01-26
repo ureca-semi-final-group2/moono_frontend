@@ -16,9 +16,14 @@
  */
 export interface FailLogItem {
   id: number;
-  name: string;
-  phoneNumber: string; // 마스킹된 상태로 제공 (예: ***-****-5678)
-  status: 'PENDING';   // 현재는 PENDING 상태만 조회됨
+  emailFailLogId: number;      // 실패 로그 ID
+  publicInfoId: string;        // 공개 정보 ID
+  userName: string;            // 사용자 이름
+  name: string;                // 이름 (호환용)
+  phoneNumber: string;         // 마스킹된 상태로 제공 (예: ***-****-5678)
+  smsSendStatus: 'SUCCESS' | 'PENDING' ;  // SMS 발송 상태
+  payload: string;             // JSON 페이로드 (청구서 정보 등)
+  status: 'PENDING';           // 현재는 PENDING 상태만 조회됨
 }
 
 /**
