@@ -13,8 +13,14 @@ import type { DashboardMetricsResponse } from '../../types/dashboard';
  * console.log(result.data.totalMembers); // 15847
  * ```
  */
-export const getDashboardMetrics = async (): Promise<DashboardMetricsResponse> => {
-  const response = await api.get<DashboardMetricsResponse>('/api/v1/dashboard/metrics');
+export const getDashboardMetrics = async (year?: number, month?: number): Promise<DashboardMetricsResponse> => {
+  // params를 추가하여 백엔드 컨트롤러의 @RequestParam과 매핑되도록 합니다.
+  const response = await api.get<DashboardMetricsResponse>('/api/v1/dashboard/metrics', {
+    params: { 
+      year, 
+      month 
+    }
+  });
   return response.data;
 };
 

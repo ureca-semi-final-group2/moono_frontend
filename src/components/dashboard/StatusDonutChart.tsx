@@ -4,6 +4,7 @@ import { calcPercentage, formatNumber } from '../../utils/dashboard';
 
 interface StatusDonutChartProps {
   distribution: SendStatusDistribution;
+  title?: string; // Props 타입 정의는 이미 잘 되어 있습니다.
 }
 
 // 상태별 색상 및 라벨 정의
@@ -16,7 +17,12 @@ const STATUS_CONFIG = {
 
 type StatusKey = keyof typeof STATUS_CONFIG;
 
-const StatusDonutChart = ({ distribution }: StatusDonutChartProps) => {
+// 구조 분해 할당 부분에 title을 추가하고, 기본값을 설정합니다.
+const StatusDonutChart = ({ 
+  distribution, 
+  title = "발송 상태 분포" // title이 없을 경우를 대비한 기본값
+}: StatusDonutChartProps) => {
+  
   // 4개 상태의 합계 계산
   const total = distribution.completed + distribution.failed + distribution.sendPending + distribution.inQuietHour;
 
@@ -30,10 +36,11 @@ const StatusDonutChart = ({ distribution }: StatusDonutChartProps) => {
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 h-full flex flex-col">
-      <h3 className="text-2xl font-bold text-[#333333] mb-6">이번 달 발송 상태 분포</h3>
+      {/* 하드코딩된 "이번 달 발송 상태 분포" 대신 Props로 받은 title을 사용합니다. */}
+      <h3 className="text-2xl font-bold text-[#333333] mb-6">{title}</h3>
       
       <div className="flex flex-col items-center justify-center flex-1">
-        {/* 도넛 차트 */}
+        {/* 도넛 차트 영역 */}
         <div className="relative w-64 h-64 min-w-[256px] min-h-[256px]">
           <ResponsiveContainer width="100%" height="100%" minWidth={256} minHeight={256}>
             <PieChart>
@@ -53,7 +60,7 @@ const StatusDonutChart = ({ distribution }: StatusDonutChartProps) => {
             </PieChart>
           </ResponsiveContainer>
           
-          {/* 중앙 텍스트 */}
+          {/* 중앙 텍스트 (전체 수치) */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-3xl font-bold text-[#333333]">
               {formatNumber(total)}
@@ -62,7 +69,7 @@ const StatusDonutChart = ({ distribution }: StatusDonutChartProps) => {
           </div>
         </div>
 
-        {/* 범례 */}
+        {/* 하단 범례 영역 */}
         <div className="w-full max-w-sm mt-8 space-y-4">
           {chartData.map((item, index) => (
             <div key={index} className="flex items-center justify-between">
