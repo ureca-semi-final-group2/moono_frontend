@@ -111,17 +111,33 @@ api.interceptors.response.use(
 
     // 서버 응답 에러 처리
     if (error.response) {
-      console.error('API Error:', {
+      const errorDetails = {
         status: error.response.status,
         statusText: error.response.statusText,
         url: error.config?.url,
+        fullUrl: error.config?.baseURL ? `${error.config.baseURL}${error.config.url}` : error.config?.url,
         method: error.config?.method,
         data: error.response.data,
-        headers: error.response.headers
-      });
+        headers: error.response.headers,
+        requestHeaders: error.config?.headers,
+      };
+      
+      console.error('API Error:', errorDetails);
+      
+      // 400 에러인 경우 더 자세한 정보 출력
+      if (error.response.status === 400) {
+        console.error('400 Bad Request 상세 정보:', {
+          요청_URL: errorDetails.fullUrl,
+          요청_메서드: errorDetails.method,
+          응답_데이터: errorDetails.data,
+          요청_헤더: errorDetails.requestHeaders,
+        });
+      }
+      
       const serverError = new Error(getErrorMessage(error));
       (serverError as any).status = error.response.status;
       (serverError as any).responseData = error.response.data;
+      (serverError as any).errorDetails = errorDetails;
       return Promise.reject(serverError);
     }
 
