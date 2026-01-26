@@ -17,3 +17,7 @@ export const getDashboardMetrics = async (): Promise<DashboardMetricsResponse> =
   const response = await api.get<DashboardMetricsResponse>('/api/v1/dashboard/metrics');
   return response.data;
 };
+
+// Alias exports for backward compatibility
+export const getDashboardData = getDashboardMetrics;
+export type DashboardData = DashboardMetricsResponse;
