@@ -12,6 +12,14 @@ import type {
 // userApi.ts 삭제
 
 /**
+ * billingId를 string으로 변환하는 헬퍼 함수
+ * - 백엔드에서 number로 올 수 있으므로 항상 string으로 변환
+ */
+const normalizeBillingId = (id: string | number): string => {
+  return String(id);
+};
+
+/**
  * 1. 청구서 목록 조회 (검색)
  * GET /api/v1/billings
  * 
@@ -33,7 +41,17 @@ export const searchBillings = async (params: BillingSearchParams): Promise<Billi
   const response = await api.get<BillingSearchResponse>('/api/v1/billings', {
     params,
   });
-  return response.data;
+  
+  // billingId를 string으로 정규화 (백엔드에서 number로 올 수 있음)
+  const normalizedData: BillingSearchResponse = {
+    ...response.data,
+    content: response.data.content.map(item => ({
+      ...item,
+      billingId: normalizeBillingId(item.billingId),
+    })),
+  };
+  
+  return normalizedData;
 };
 
 /**
@@ -50,8 +68,30 @@ export const searchBillings = async (params: BillingSearchParams): Promise<Billi
  * ```
  */
 export const getBillingPreview = async (billingId: string): Promise<BillingDetailResponse> => {
-  const response = await api.get<BillingDetailResponse>(`/api/v1/billings/${billingId}/preview`);
-  return response.data;
+  // billingId 검증 및 로깅
+  if (!billingId) {
+    throw new Error(`Invalid billingId: ${billingId} (type: ${typeof billingId})`);
+  }
+  
+  // number 타입이면 string으로 변환
+  const stringBillingId = String(billingId).trim();
+  if (!stringBillingId) {
+    throw new Error('billingId cannot be empty');
+  }
+  
+  console.log('[API] getBillingPreview 호출:', { 
+    billingId: stringBillingId, 
+    type: typeof stringBillingId,
+    url: `/api/v1/billings/${stringBillingId}/preview`
+  });
+  
+  const response = await api.get<BillingDetailResponse>(`/api/v1/billings/${stringBillingId}/preview`);
+  
+  // billingId를 string으로 정규화
+  return {
+    ...response.data,
+    billingId: normalizeBillingId(response.data.billingId),
+  };
 };
 
 /**
@@ -73,9 +113,32 @@ export const resendBilling = async (
   billingId: string,
   request: BillingResendRequest
 ): Promise<BillingResendResponse> => {
+  // billingId 검증 및 로깅
+  if (!billingId) {
+    throw new Error(`Invalid billingId: ${billingId} (type: ${typeof billingId})`);
+  }
+  
+  // number 타입이면 string으로 변환
+  const stringBillingId = String(billingId).trim();
+  if (!stringBillingId) {
+    throw new Error('billingId cannot be empty');
+  }
+  
+  console.log('[API] resendBilling 호출:', { 
+    billingId: stringBillingId, 
+    type: typeof stringBillingId,
+    url: `/api/v1/billings/${stringBillingId}/resend`,
+    request
+  });
+  
   const response = await api.post<BillingResendResponse>(
-    `/api/v1/billings/${billingId}/resend`,
+    `/api/v1/billings/${stringBillingId}/resend`,
     request
   );
-  return response.data;
+  
+  // billingId를 string으로 정규화
+  return {
+    ...response.data,
+    billingId: normalizeBillingId(response.data.billingId),
+  };
 };

@@ -34,8 +34,8 @@ const StatusDonutChart = ({ distribution }: StatusDonutChartProps) => {
       
       <div className="flex flex-col items-center justify-center flex-1">
         {/* 도넛 차트 */}
-        <div className="relative w-64 h-64">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="relative w-64 h-64 min-w-[256px] min-h-[256px]">
+          <ResponsiveContainer width="100%" height="100%" minWidth={256} minHeight={256}>
             <PieChart>
               <Pie
                 data={chartData}
