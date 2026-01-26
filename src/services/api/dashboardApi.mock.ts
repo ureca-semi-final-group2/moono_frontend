@@ -42,6 +42,14 @@ export const getDashboardMetrics = async (): Promise<DashboardMetricsResponse> =
         sendPending: 92,
         inQuietHour: 37,
       },
+      monthlyTrends: [
+        { month: '2025-08', success: 780000, fail: 12000 },
+        { month: '2025-09', success: 800000, fail: 11000 },
+        { month: '2025-10', success: 820000, fail: 14000 },
+        { month: '2025-11', success: 840000, fail: 13000 },
+        { month: '2025-12', success: 850000, fail: 15000 },
+        { month: '2026-01', success: 0, fail: 0 }, // 현재 달 데이터가 없는 경우 시뮬레이션
+      ],
     },
   };
 
