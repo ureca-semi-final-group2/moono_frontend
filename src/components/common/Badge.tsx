@@ -1,21 +1,25 @@
 // src/components/common/Badge.tsx
-type Status = 'SUCCESS' | 'FAILURE' | 'PENDING';
+import type { ReactNode } from 'react';
 
-interface BadgeProps {
-  status: Status;
-  text: string;
+type Variant = 'success' | 'error' | 'warning' | 'info';
+
+export interface BadgeProps {
+  variant: Variant;
+  children: ReactNode;
+  className?: string;
 }
 
-const Badge = ({ status, text }: BadgeProps) => {
-  const styles = {
-    SUCCESS: "bg-green-100 text-status-success border-status-success",
-    FAILURE: "bg-red-100 text-status-error border-status-error",
-    PENDING: "bg-orange-100 text-status-pending border-status-pending border", // PENDING은 outline 스타일
+const Badge = ({ variant, children, className = '' }: BadgeProps) => {
+  const styles: Record<Variant, string> = {
+    success: "bg-green-100 text-green-700 border-green-300",
+    error: "bg-red-100 text-red-700 border-red-300",
+    warning: "bg-orange-100 text-orange-700 border-orange-300",
+    info: "bg-blue-100 text-blue-700 border-blue-300",
   };
 
   return (
-    <span className={`px-3 py-1 rounded-full text-xs font-bold ${styles[status]}`}>
-      {text}
+    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${styles[variant]} ${className}`}>
+      {children}
     </span>
   );
 };
