@@ -2,6 +2,7 @@ import React from 'react';
 import { Users, Send, MessageSquare, RefreshCw, Calendar } from 'lucide-react';
 import useDashboardMetrics from '../../hooks/useDashboardMetrics';
 import StatusDonutChart from '../../components/dashboard/StatusDonutChart';
+import LoadingIndicator from '../../components/common/LoadingIndicator';
 import { formatPercentage, formatNumber } from '../../utils/dashboard';
 
 // 기본 카드 컴포넌트
@@ -62,16 +63,30 @@ const Dashboard = () => {
 
       {/* 에러 처리 */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
-          {error}
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            <div className="text-red-500 text-xl">⚠️</div>
+            <div className="flex-1">
+              <p className="text-red-700 font-medium">{error}</p>
+              <button
+                onClick={refresh}
+                className="mt-2 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-sm rounded-md transition-colors"
+              >
+                다시 시도
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
       {/* 로딩 상태 */}
       {isLoading && !metrics ? (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center text-gray-500">
-          데이터 로딩 중...
-        </div>
+        <LoadingIndicator
+          isLoading={isLoading}
+          message="대시보드 데이터를 불러오는 중..."
+          showElapsedTime={true}
+          longLoadingThreshold={5}
+        />
       ) : metrics ? (
         <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 items-stretch">
           {/* 왼쪽: 카드 영역 (4/10) */}

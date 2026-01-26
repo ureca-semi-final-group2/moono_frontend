@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import BillingSearchFilter from '../../components/billing/BillingSearchFilter';
 import BillingTable from '../../components/billing/BillingTable';
 import BillingDetailModal from '../../components/billing/BillingDetailModal';
+import LoadingIndicator from '../../components/common/LoadingIndicator';
 import useForceBilling from '../../hooks/useForceBilling';
 import type { BillingSearchParams } from '../../types/billing';
 
@@ -24,10 +25,12 @@ const ForceBilling = () => {
     isSearching,
     isLoadingDetail,
     isResending,
+    error,
     handleSearch,
     handleLoadDetail,
     handleResend,
     clearDetail,
+    clearError,
   } = useForceBilling(showSuccessToast, showErrorToast);
 
   // 현재 년/월을 기본값으로 설정
@@ -110,6 +113,32 @@ const ForceBilling = () => {
 
         {/* 검색 필터 */}
         <BillingSearchFilter onSearch={onSearch} isLoading={isSearching} />
+
+        {/* 에러 처리 */}
+        {error && !isSearching && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <div className="flex items-start gap-3">
+              <div className="text-red-500 text-xl">⚠️</div>
+              <div className="flex-1">
+                <p className="text-red-700 font-medium">{error}</p>
+                <div className="flex gap-2 mt-2">
+                  <button
+                    onClick={onRefresh}
+                    className="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-sm rounded-md transition-colors"
+                  >
+                    다시 시도
+                  </button>
+                  <button
+                    onClick={clearError}
+                    className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm rounded-md transition-colors"
+                  >
+                    닫기
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 검색 결과 요약 */}
         {searchResult && (
@@ -212,10 +241,12 @@ const ForceBilling = () => {
 
         {/* 로딩 상태 */}
         {!searchResult && isSearching && (
-          <div className="bg-white p-12 rounded-xl shadow-sm border border-gray-200 text-center">
-            <div className="text-6xl mb-4 animate-pulse">⏳</div>
-            <p className="text-gray-600 font-medium text-lg">데이터를 불러오는 중...</p>
-          </div>
+          <LoadingIndicator
+            isLoading={isSearching}
+            message="청구서 데이터를 검색하는 중..."
+            showElapsedTime={true}
+            longLoadingThreshold={5}
+          />
         )}
       </div>
 

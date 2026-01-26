@@ -1,4 +1,44 @@
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
+
+/**
+ * 타임아웃 에러인지 확인하는 유틸리티 함수
+ */
+export const isTimeoutError = (error: unknown): boolean => {
+  if (axios.isAxiosError(error)) {
+    return error.code === 'ECONNABORTED' || error.message?.includes('timeout');
+  }
+  return false;
+};
+
+/**
+ * 네트워크 에러인지 확인하는 유틸리티 함수
+ */
+export const isNetworkError = (error: unknown): boolean => {
+  if (axios.isAxiosError(error)) {
+    return !error.response && !!error.request;
+  }
+  return false;
+};
+
+/**
+ * 에러 메시지를 사용자 친화적으로 변환
+ */
+export const getErrorMessage = (error: unknown): string => {
+  if (isTimeoutError(error)) {
+    return '서버 응답 시간이 초과되었습니다. 데이터가 많아 조회에 시간이 걸릴 수 있습니다. 잠시 후 다시 시도해주세요.';
+  }
+  if (isNetworkError(error)) {
+    return '네트워크 연결을 확인해주세요.';
+  }
+  if (axios.isAxiosError(error) && error.response) {
+    const status = error.response.status;
+    if (status === 500) return '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+    if (status === 404) return '요청한 데이터를 찾을 수 없습니다.';
+    if (status === 403) return '접근 권한이 없습니다.';
+    if (status === 401) return '인증이 필요합니다.';
+  }
+  return '알 수 없는 오류가 발생했습니다.';
+};
 
 /**
  * Axios 인스턴스 생성
@@ -7,7 +47,7 @@ import axios from 'axios';
  */
 const api = axios.create({
   baseURL: '', // 상대 경로 사용 (Vite proxy 설정 활용)
-  timeout: 10000, // 10초 타임아웃
+  timeout: 300000, // 5분 타임아웃 (운영 환경 대용량 데이터 고려)
   headers: {
     'Content-Type': 'application/json',
   },
@@ -39,19 +79,34 @@ api.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
-    // 에러 메시지 통합 처리
-    if (error.response) {
-      // 서버가 응답을 반환한 경우
-      console.error('API Error:', error.response.status, error.response.data);
-    } else if (error.request) {
-      // 요청은 보냈지만 응답을 받지 못한 경우
-      console.error('Network Error:', error.request);
-    } else {
-      // 요청 설정 중 에러가 발생한 경우
-      console.error('Error:', error.message);
+  (error: AxiosError) => {
+    // 타임아웃 에러 특별 처리
+    if (isTimeoutError(error)) {
+      console.error('Timeout Error: 요청 시간이 초과되었습니다.');
+      const timeoutError = new Error(getErrorMessage(error));
+      (timeoutError as any).isTimeout = true;
+      return Promise.reject(timeoutError);
     }
-    return Promise.reject(error);
+
+    // 네트워크 에러 특별 처리
+    if (isNetworkError(error)) {
+      console.error('Network Error:', error.request);
+      const networkError = new Error(getErrorMessage(error));
+      (networkError as any).isNetwork = true;
+      return Promise.reject(networkError);
+    }
+
+    // 서버 응답 에러 처리
+    if (error.response) {
+      console.error('API Error:', error.response.status, error.response.data);
+      const serverError = new Error(getErrorMessage(error));
+      (serverError as any).status = error.response.status;
+      return Promise.reject(serverError);
+    }
+
+    // 기타 에러
+    console.error('Error:', error.message);
+    return Promise.reject(new Error(getErrorMessage(error)));
   }
 );
 
