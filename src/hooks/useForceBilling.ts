@@ -89,8 +89,13 @@ const useForceBilling = (
       setError(null);
       const data = await getBillingPreview(billingId, currentDate.year, currentDate.month);
       setBillingDetail(data);
-    } catch (err) {
-      const errorObj = err as any; // 에러 객체 내부 속성 접근을 위해 any 허용
+    } catch (err: unknown) { // ✅ any 대신 unknown 사용
+      // 에러 객체의 타입을 안전하게 처리하기 위한 타입 단언
+      const errorObj = err as { 
+        message?: string; 
+        status?: number; 
+        responseData?: string | { message?: string; error?: string };
+      };
       
       // ✅ [수정] 존재하지 않는 year, month 참조 에러 해결
       console.error('Load detail error:', {
