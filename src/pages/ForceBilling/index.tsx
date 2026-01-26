@@ -65,7 +65,8 @@ const ForceBilling = () => {
 
   const onViewDetail = (billingId: string) => {
     if (currentSearchParams.year && currentSearchParams.month) {
-      handleLoadDetail(billingId, currentSearchParams.year, currentSearchParams.month);
+      //handleLoadDetail(billingId, currentSearchParams.year, currentSearchParams.month);
+      handleLoadDetail(billingId);
     } else {
       showErrorToast('년도와 월 정보가 없습니다.');
     }
@@ -79,7 +80,8 @@ const ForceBilling = () => {
     if (confirmed) {
       if (currentSearchParams.year && currentSearchParams.month) {
         try {
-          await handleResend(billingId, currentSearchParams.year, currentSearchParams.month, '관리자 강제 발송 요청');
+          //await handleResend(billingId, currentSearchParams.year, currentSearchParams.month, '관리자 강제 발송 요청');
+          await handleResend(billingId, '관리자 강제 발송 요청');
         } catch {
           // 에러는 훅에서 처리됨
         }
