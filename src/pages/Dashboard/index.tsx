@@ -1,44 +1,8 @@
-import React from 'react';
 import { Users, Send, MessageSquare, RefreshCw, Calendar } from 'lucide-react';
 import useDashboardMetrics from '../../hooks/useDashboardMetrics';
 import StatusDonutChart from '../../components/dashboard/StatusDonutChart';
 import LoadingIndicator from '../../components/common/LoadingIndicator';
 import { formatPercentage, formatNumber } from '../../utils/dashboard';
-
-// 기본 카드 컴포넌트
-interface StatCardProps {
-  title: string;
-  value: number;
-  icon: React.ReactNode;
-  color: string;
-  children?: React.ReactNode; // 추가 정보 영역
-}
-
-const StatCard = ({ title, value, icon, color, children }: StatCardProps) => {
-  return (
-    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex flex-col flex-1">
-      {/* 아이콘 */}
-      <div className={`p-3 rounded-lg bg-opacity-10 ${color.replace('text-', 'bg-')} w-fit`}>
-        <span className={color}>{icon}</span>
-      </div>
-      
-      {/* 메인 콘텐츠 (숫자 + 타이틀) */}
-      <div className="mt-4">
-        <h3 className="text-3xl font-bold text-[#333333]">
-          {value.toLocaleString()}
-        </h3>
-        <p className="text-sm text-[#666666] mt-1">{title}</p>
-      </div>
-      
-      {/* 추가 정보 영역 */}
-      {children && (
-        <div className="mt-4 pt-4 border-t border-gray-100">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-};
 
 const Dashboard = () => {
   const { metrics, isLoading, error, refresh } = useDashboardMetrics();
