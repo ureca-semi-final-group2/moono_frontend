@@ -28,7 +28,7 @@ const LoadingIndicator = ({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
-    let timer: NodeJS.Timeout | null = null;
+    let timer: ReturnType<typeof setInterval> | null = null;
 
     if (isLoading) {
       setElapsedSeconds(0);
