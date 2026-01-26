@@ -46,7 +46,9 @@ export const getErrorMessage = (error: unknown): string => {
  * - baseURL, timeout, headers 등을 중앙에서 관리
  */
 const api = axios.create({
-  baseURL: '', // 상대 경로 사용 (Vite proxy 설정 활용)
+  // 개발 환경: 상대 경로 사용 (Vite proxy 활용)
+  // 프로덕션: 환경 변수에서 API Base URL 사용
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
   timeout: 300000, // 5분 타임아웃 (운영 환경 대용량 데이터 고려)
   headers: {
     'Content-Type': 'application/json',
