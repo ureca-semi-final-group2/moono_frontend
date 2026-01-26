@@ -3,12 +3,13 @@ import type { BillingItem, BillingSearchResponse, BillingDetailResponse } from '
 /**
  * Mock 청구서 데이터
  * 다양한 상태와 시나리오를 포함한 테스트용 데이터
+ * [수정] billingId를 string으로 변경 - Java Long 타입의 정밀도 손실 방지
  */
 
 // 청구서 목록 Mock 데이터
 export const mockBillingItems: BillingItem[] = [
   {
-    billingId: 1001,
+    billingId: '1001',
     publicInfoId: 'PUB-001',
     userName: '김무너',
     userEmail: 'moono@uplus.co.kr',
@@ -18,7 +19,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1002,
+    billingId: '1002',
     publicInfoId: 'PUB-002',
     userName: '이홀맨',
     userEmail: 'holeman@uplus.co.kr',
@@ -28,7 +29,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1003,
+    billingId: '1003',
     publicInfoId: 'PUB-003',
     userName: '박철수',
     userEmail: 'chulsoo.park@uplus.co.kr',
@@ -38,7 +39,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1004,
+    billingId: '1004',
     publicInfoId: 'PUB-004',
     userName: '최영희',
     userEmail: 'younghee.choi@uplus.co.kr',
@@ -48,7 +49,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1005,
+    billingId: '1005',
     publicInfoId: 'PUB-005',
     userName: '정민수',
     userEmail: 'minsoo.jung@uplus.co.kr',
@@ -58,7 +59,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1006,
+    billingId: '1006',
     publicInfoId: 'PUB-006',
     userName: '강서연',
     userEmail: 'seoyeon.kang@uplus.co.kr',
@@ -68,7 +69,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1007,
+    billingId: '1007',
     publicInfoId: 'PUB-007',
     userName: '윤지혜',
     userEmail: 'jihye.yoon@uplus.co.kr',
@@ -78,7 +79,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1008,
+    billingId: '1008',
     publicInfoId: 'PUB-008',
     userName: '임태영',
     userEmail: 'taeyoung.lim@uplus.co.kr',
@@ -88,7 +89,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1009,
+    billingId: '1009',
     publicInfoId: 'PUB-009',
     userName: '송미라',
     userEmail: 'mira.song@uplus.co.kr',
@@ -98,7 +99,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1010,
+    billingId: '1010',
     publicInfoId: 'PUB-010',
     userName: '한동훈',
     userEmail: 'donghoon.han@uplus.co.kr',
@@ -108,7 +109,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1011,
+    billingId: '1011',
     publicInfoId: 'PUB-011',
     userName: '오세진',
     userEmail: 'sejin.oh@uplus.co.kr',
@@ -118,7 +119,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1012,
+    billingId: '1012',
     publicInfoId: 'PUB-012',
     userName: '배수지',
     userEmail: 'suzy.bae@uplus.co.kr',
@@ -128,7 +129,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1013,
+    billingId: '1013',
     publicInfoId: 'PUB-013',
     userName: '안재현',
     userEmail: 'jaehyun.ahn@uplus.co.kr',
@@ -138,7 +139,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1014,
+    billingId: '1014',
     publicInfoId: 'PUB-014',
     userName: '류현진',
     userEmail: 'hyunjin.ryu@uplus.co.kr',
@@ -148,7 +149,7 @@ export const mockBillingItems: BillingItem[] = [
     billingMonth: '2024-01',
   },
   {
-    billingId: 1015,
+    billingId: '1015',
     publicInfoId: 'PUB-015',
     userName: '김유정',
     userEmail: 'yujung.kim@uplus.co.kr',
@@ -161,9 +162,10 @@ export const mockBillingItems: BillingItem[] = [
 
 /**
  * 청구서 HTML 템플릿 Mock 데이터
+ * [수정] Record<string, string>으로 변경
  */
-export const mockBillingHtmlTemplates: Record<number, string> = {
-  1001: `
+export const mockBillingHtmlTemplates: Record<string, string> = {
+  '1001': `
     <!DOCTYPE html>
     <html lang="ko">
     <head>
@@ -295,8 +297,9 @@ export const generateMockHtmlTemplate = (item: BillingItem): string => {
 
 /**
  * 청구서 상세 정보 Mock 데이터 생성
+ * [수정] billingId 파라미터를 string으로 변경
  */
-export const generateMockBillingDetail = (billingId: number): BillingDetailResponse | null => {
+export const generateMockBillingDetail = (billingId: string): BillingDetailResponse | null => {
   const item = mockBillingItems.find((item) => item.billingId === billingId);
   
   if (!item) {
@@ -351,16 +354,17 @@ export const paginateMockData = (
   page: number = 0,
   size: number = 10
 ): BillingSearchResponse => {
-  const totalCount = items.length;
-  const totalPages = Math.ceil(totalCount / size);
+  const totalElements = items.length;
+  const totalPages = Math.ceil(totalElements / size);
   const startIndex = page * size;
   const endIndex = startIndex + size;
   const paginatedItems = items.slice(startIndex, endIndex);
 
   return {
-    totalCount,
+    totalElements,
     totalPages,
-    currentPage: page,
-    items: paginatedItems,
+    number: page,
+    size,
+    content: paginatedItems,
   };
 };

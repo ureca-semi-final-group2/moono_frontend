@@ -23,8 +23,8 @@ interface UseForceBillingReturn {
   
   // 액션
   handleSearch: (params: BillingSearchParams) => Promise<void>;
-  handleLoadDetail: (billingId: number) => Promise<void>;
-  handleResend: (billingId: number, reason: string) => Promise<void>;
+  handleLoadDetail: (billingId: string) => Promise<void>;
+  handleResend: (billingId: string, reason: string) => Promise<void>;
   clearDetail: () => void;
   clearError: () => void;
 }
@@ -101,7 +101,7 @@ const useForceBilling = (
    * 2. 청구서 상세 조회 (HTML 템플릿)
    * - 중복 요청 방지
    */
-  const handleLoadDetail = useCallback(async (billingId: number) => {
+  const handleLoadDetail = useCallback(async (billingId: string) => {
     // 이미 상세 조회 중이면 중복 요청 방지
     if (isLoadingDetailRef.current) {
       console.log('[Billing] 이미 상세 조회 중입니다. 중복 요청을 무시합니다.');
@@ -133,7 +133,7 @@ const useForceBilling = (
    * 3. 청구서 강제 재발송
    * - 중복 요청 방지
    */
-  const handleResend = useCallback(async (billingId: number, reason: string) => {
+  const handleResend = useCallback(async (billingId: string, reason: string) => {
     // 이미 재발송 중이면 중복 요청 방지
     if (isResendingRef.current) {
       console.log('[Billing] 이미 재발송 중입니다. 중복 요청을 무시합니다.');

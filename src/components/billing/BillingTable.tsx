@@ -2,8 +2,8 @@ import type { BillingItem } from '../../types/billing';
 
 interface BillingTableProps {
   items: BillingItem[];
-  onViewDetail: (billingId: number) => void;
-  onResend: (billingId: number) => void;
+  onViewDetail: (billingId: string) => void;
+  onResend: (billingId: string) => void;
   isResending: boolean;
 }
 

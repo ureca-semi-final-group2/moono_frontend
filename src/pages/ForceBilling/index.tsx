@@ -63,11 +63,11 @@ const ForceBilling = () => {
     }
   }, [currentSearchParams, handleSearch]);
 
-  const onViewDetail = (billingId: number) => {
+  const onViewDetail = (billingId: string) => {
     handleLoadDetail(billingId);
   };
 
-  const onResend = async (billingId: number) => {
+  const onResend = async (billingId: string) => {
     const confirmed = window.confirm(
       '청구서를 강제 발송하시겠습니까?\n\n비동기로 처리되며, 완료까지 시간이 소요될 수 있습니다.'
     );

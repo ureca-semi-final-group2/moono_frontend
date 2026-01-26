@@ -57,9 +57,9 @@ export const searchBillings = async (params: BillingSearchParams): Promise<Billi
   );
 
   console.log('✅ [Mock API] searchBillings 성공:', {
-    totalCount: result.totalCount,
-    currentPage: result.currentPage,
-    itemsCount: result.items.length,
+    totalElements: result.totalElements,
+    currentPage: result.number,
+    itemsCount: result.content.length,
   });
 
   return result;
@@ -69,10 +69,10 @@ export const searchBillings = async (params: BillingSearchParams): Promise<Billi
  * 2. 청구서 상세 조회 (HTML 템플릿 미리보기) - Mock
  * GET /api/v1/billings/{billingId}/preview
  * 
- * @param billingId - 청구서 ID
+ * @param billingId - 청구서 ID (string 타입)
  * @returns 청구서 상세 정보 (HTML 포함)
  */
-export const getBillingPreview = async (billingId: number): Promise<BillingDetailResponse> => {
+export const getBillingPreview = async (billingId: string): Promise<BillingDetailResponse> => {
   console.log('🎭 [Mock API] getBillingPreview 호출:', billingId);
 
   // 네트워크 지연 시뮬레이션 (300ms)
@@ -99,12 +99,12 @@ export const getBillingPreview = async (billingId: number): Promise<BillingDetai
  * 3. 강제 발송 요청 (청구서 즉시 재발송) - Mock
  * POST /api/v1/billings/{billingId}/resend
  * 
- * @param billingId - 청구서 ID
+ * @param billingId - 청구서 ID (string 타입)
  * @param request - 재발송 사유
  * @returns 발송 요청 결과
  */
 export const resendBilling = async (
-  billingId: number,
+  billingId: string,
   request: BillingResendRequest
 ): Promise<BillingResendResponse> => {
   console.log('🎭 [Mock API] resendBilling 호출:', { billingId, request });
